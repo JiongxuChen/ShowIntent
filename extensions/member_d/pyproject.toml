@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=70.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "showintent-member-d"
+version = "0.1.0"
+description = "Optional speech timing and language adapters for ShowIntent member D"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+asr = ["faster-whisper==1.2.1", "av==16.1.0"]
+
+[project.scripts]
+showintent-member-d = "showintent_member_d.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+showintent_member_d = ["resources/*.json", "resources/*.md"]
