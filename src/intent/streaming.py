@@ -5,7 +5,6 @@ frames. No class, video ID, labels, or synthetic visible objects are used.
 """
 import math
 from .persistent import PersistentIntentStateMachine
-from .rest_aware import RestAwareIntentStateMachine
 from .types import bbox_center
 
 
@@ -46,19 +45,3 @@ class SparseVisualIntentStateMachine(PersistentIntentStateMachine):
             if lifted:
                 track.anchor_y=max(track.anchor_y,floor)
                 track.lift_seen=track.hand_context=True
-
-
-class StreamIntentStateMachine:
-    """Original v3 confirmations plus a conservative sparse visual branch."""
-    def __init__(self,*args,fusion_config=None,**kwargs):
-        self.base=RestAwareIntentStateMachine(*args,fusion_config=fusion_config,**kwargs)
-        self.visual_engine=SparseVisualIntentStateMachine(*args,**kwargs)
-        self.fusion=self.base.fusion
-
-    def update(self,packet,*,speech_evidence=None):
-        baseline=self.base.update(packet,speech_evidence=speech_evidence)
-        visual=self.visual_engine.update(packet)
-        result=baseline if baseline['state']=='SHOWING' else visual if visual['state']=='SHOWING' else baseline
-        self.fusion.diagnostics.update(sparse_visual_intent=visual,
-            stream_policy='SPARSE_VISUAL_REACQUISITION' if result is visual else 'REST_AWARE_BASE')
-        return result

@@ -56,7 +56,7 @@
   },
   "clips": {
     "E01": {
-      "showintent": {
+      "visual-only": {
         "temporal_events": {
           "tp": 2,
           "fp": 0,
@@ -94,7 +94,7 @@
           }
         ]
       },
-      "visual-only": {
+      "showintent": {
         "temporal_events": {
           "tp": 2,
           "fp": 0,
@@ -162,7 +162,7 @@
       }
     },
     "E02": {
-      "showintent": {
+      "visual-only": {
         "temporal_events": {
           "tp": 5,
           "fp": 0,
@@ -230,7 +230,7 @@
           }
         ]
       },
-      "visual-only": {
+      "showintent": {
         "temporal_events": {
           "tp": 5,
           "fp": 0,
@@ -327,7 +327,7 @@
       }
     },
     "E03": {
-      "showintent": {
+      "visual-only": {
         "temporal_events": {
           "tp": 3,
           "fp": 0,
@@ -375,7 +375,7 @@
           }
         ]
       },
-      "visual-only": {
+      "showintent": {
         "temporal_events": {
           "tp": 3,
           "fp": 0,
@@ -441,7 +441,7 @@
       }
     },
     "E04": {
-      "showintent": {
+      "visual-only": {
         "temporal_events": {
           "tp": 0,
           "fp": 0,
@@ -457,7 +457,7 @@
         "matched_boundary_errors": [],
         "predicted_episodes": []
       },
-      "visual-only": {
+      "showintent": {
         "temporal_events": {
           "tp": 0,
           "fp": 0,

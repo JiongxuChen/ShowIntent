@@ -1,9 +1,7 @@
 {
   "clip_id": "B01",
   "collection": "fruit",
-  "scope": "BINARY_TEMPORAL_PLAYBACK_B_STATE_COMMON_HORIZON_NOT_CROP_OR_INSTANCE_ACCURACY",
-  "proxy_provenance_verified": true,
-  "legacy_visual_derived": false,
+  "scope": "Temporal current B decisions on measured input availability",
   "horizon_ms": [
     0,
     15329
@@ -13,152 +11,6 @@
     15329
   ],
   "partial": false,
-  "annotation_review": [
-    "REVIEWED"
-  ],
-  "books_test_caveat": "Books E01-E03 previously used in development; E04 new same-scene negative, independence unverified",
-  "input_sha256": {
-    "evaluation/annotations.csv": "b51be7340f23576ba8abb6886fd167f0fe030bd3d11e936127faf3883d4c04a7",
-    "evaluation/dataset_manifest.csv": "aa42a121ac46f6790f9b2758fd5556b3817b6b3cdc6113244944c2a6e0b5c376",
-    "outputs/offline_based_stream_remaining20/runs/fruit/B01/playback-intent.jsonl": "658304349a522ce702e65ff2e644768f9aab3cb78e204139b4b5fe5fb007a8fb",
-    "outputs/offline_based_stream_remaining20/runs/fruit/B01/metrics.json": "e5b042eb620489b697bec38fe309028a0d41ebd8335d6eda98b08aea7c7256a7"
-  },
-  "scores": {
-    "stream_av": {
-      "temporal_events": {
-        "tp": 0,
-        "fp": 0,
-        "fn": 0,
-        "precision": null,
-        "recall": null,
-        "f1": null
-      },
-      "positive_ms": 0,
-      "negative_ms": 15329,
-      "showing_ms": 0,
-      "false_showing_ms": 0,
-      "matched_boundary_errors": [],
-      "predicted_episodes": []
-    },
-    "stream_visual": {
-      "temporal_events": {
-        "tp": 0,
-        "fp": 0,
-        "fn": 0,
-        "precision": null,
-        "recall": null,
-        "f1": null
-      },
-      "positive_ms": 0,
-      "negative_ms": 15329,
-      "showing_ms": 0,
-      "false_showing_ms": 0,
-      "matched_boundary_errors": [],
-      "predicted_episodes": []
-    },
-    "offline_showintent": {
-      "temporal_events": {
-        "tp": 0,
-        "fp": 0,
-        "fn": 0,
-        "precision": null,
-        "recall": null,
-        "f1": null
-      },
-      "positive_ms": 0,
-      "negative_ms": 15329,
-      "showing_ms": 0,
-      "false_showing_ms": 0,
-      "matched_boundary_errors": [],
-      "predicted_episodes": []
-    },
-    "offline_visual-only": {
-      "temporal_events": {
-        "tp": 0,
-        "fp": 0,
-        "fn": 0,
-        "precision": null,
-        "recall": null,
-        "f1": null
-      },
-      "positive_ms": 0,
-      "negative_ms": 15329,
-      "showing_ms": 0,
-      "false_showing_ms": 0,
-      "matched_boundary_errors": [],
-      "predicted_episodes": []
-    }
-  },
-  "summary": {
-    "stream_av": {
-      "events": {
-        "tp": 0,
-        "fp": 0,
-        "fn": 0,
-        "precision": null,
-        "recall": null,
-        "f1": null
-      },
-      "temporal_coverage": null,
-      "false_seconds": 0.0,
-      "false_seconds_per_negative_minute": 0.0,
-      "boundary_mae_ms": {
-        "start": null,
-        "end": null
-      }
-    },
-    "stream_visual": {
-      "events": {
-        "tp": 0,
-        "fp": 0,
-        "fn": 0,
-        "precision": null,
-        "recall": null,
-        "f1": null
-      },
-      "temporal_coverage": null,
-      "false_seconds": 0.0,
-      "false_seconds_per_negative_minute": 0.0,
-      "boundary_mae_ms": {
-        "start": null,
-        "end": null
-      }
-    },
-    "offline_showintent": {
-      "events": {
-        "tp": 0,
-        "fp": 0,
-        "fn": 0,
-        "precision": null,
-        "recall": null,
-        "f1": null
-      },
-      "temporal_coverage": null,
-      "false_seconds": 0.0,
-      "false_seconds_per_negative_minute": 0.0,
-      "boundary_mae_ms": {
-        "start": null,
-        "end": null
-      }
-    },
-    "offline_visual-only": {
-      "events": {
-        "tp": 0,
-        "fp": 0,
-        "fn": 0,
-        "precision": null,
-        "recall": null,
-        "f1": null
-      },
-      "temporal_coverage": null,
-      "false_seconds": 0.0,
-      "false_seconds_per_negative_minute": 0.0,
-      "boundary_mae_ms": {
-        "start": null,
-        "end": null
-      }
-    }
-  },
   "runtime": {
     "input_frames": 230,
     "output_frames": 230,
@@ -205,26 +57,73 @@
       "check_only": false,
       "display": false
     },
-    "speech_runtime": {
-      "received_windows": 4,
-      "compute_rtf": 0.5729583098972222,
-      "mean_window_compute_ms": 2191.8520145118237,
-      "last_received_audio_end_ms": 15302,
-      "last_window_ready_ms": 16827.433858066797,
-      "max_audio_result_lag_ms": 2571.2545216083527,
-      "note": "Playback-received windows only; late results discarded after output are excluded"
+    "intent_validation": "controlled_replay",
+    "current_intent_policy": "deadline_bounded_visual_postconfirmation",
+    "timing_scope": "Measured model execution and playback schedule; B replay and camera export costs are not a fresh measurement"
+  },
+  "policy": {
+    "offline": "visual_postconfirmation",
+    "stream": "deadline_bounded_visual_postconfirmation",
+    "speech_admission": "current_same_target_proposal_required_per_early_frame",
+    "max_lead_ms": 600,
+    "max_gap_ms": 250
+  },
+  "validation_kind": "controlled_replay",
+  "readiness": "conservative worker emission upper bounds; IPC and B CPU scheduling not remeasured",
+  "input_sha256": {
+    "evaluation/fruit/annotations.csv": "ec571104896cfa9f0994b0c650ecdfac4baf81b0cc6d02288059fedf2da018f7",
+    "outputs/stream/fruit/B01/perception.jsonl": "856f95df36668f4807574dec2f5ba9d685a4d5cab9de1548f18b092721e9cfca",
+    "outputs/stream/fruit/B01/speech.jsonl": "94b9a77638a5a667416f95e93af01439cc3a3e78f826ca97f370d9d22854142e",
+    "outputs/stream/fruit/B01/timing.jsonl": "a92fe3c088bdc84471eca1101a7e48b4df440f62c3a2e7b60971549e4b932d44"
+  },
+  "scores": {
+    "stream_av": {
+      "temporal_events": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "positive_ms": 0,
+      "negative_ms": 15329,
+      "showing_ms": 0,
+      "false_showing_ms": 0,
+      "matched_boundary_errors": [],
+      "predicted_episodes": []
     },
-    "vision_runtime": {
-      "recorded_updates": 102,
-      "mean_update_ms": 138.68364111027296,
-      "p95_update_ms": 347.2574707120657,
-      "full_model_calls": 102,
-      "crop_model_calls": 262,
-      "crop_images": 262,
-      "note": "Playback-received diagnostics; model call count differs from number of inferred images"
+    "stream_visual": {
+      "temporal_events": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "positive_ms": 0,
+      "negative_ms": 15329,
+      "showing_ms": 0,
+      "false_showing_ms": 0,
+      "matched_boundary_errors": [],
+      "predicted_episodes": []
     },
-    "playback_lateness_p50_ms": 11.69944517314434,
-    "playback_lateness_p95_ms": 22.89302535355091,
-    "playback_lateness_over_100ms_frames": 0
+    "audio-only": {
+      "temporal_events": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "positive_ms": 0,
+      "negative_ms": 15329,
+      "showing_ms": 0,
+      "false_showing_ms": 0,
+      "matched_boundary_errors": [],
+      "predicted_episodes": []
+    }
   }
 }

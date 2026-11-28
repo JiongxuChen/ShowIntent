@@ -1,7 +1,6 @@
 """Export a time-offset split screen from completed, paced stream records."""
 import argparse,bisect,json,math,subprocess,sys,hashlib
 from pathlib import Path
-from dataclasses import replace
 
 
 def read(path):
@@ -34,25 +33,6 @@ def schedule(timing,playback,delay_ms):
     if any(w<s+delay_ms-1 for s,w in zip(source,due)):
         raise ValueError('Output precedes the configured buffer')
     return due
-
-
-def replay_b(per,run):
-    from src.intent.delayed_adaptation import DelayedIntentStateMachine
-    from src.intent.fusion import FusionConfig
-    from src.speech.bridge import SpeechEvidenceBridge
-    from src.speech.events import SpeechEvent
-    from src.speech.presentation_language import ContextualPresentationLanguage
-    root=Path(__file__).resolve().parents[1]
-    cfg=json.loads((root/'configs/presentation_intent.json').read_text())
-    fusion=FusionConfig(**json.loads((root/'configs/semantic_priority_fusion.json').read_text()))
-    engine=DelayedIntentStateMachine(**cfg,fusion_config=fusion);language=ContextualPresentationLanguage()
-    metrics=json.loads((run/'metrics.json').read_text());events=[]
-    for row in read(run/'speech.jsonl'):
-        e=SpeechEvent.from_dict({k:v for k,v in row.items() if k in SpeechEvent.__dataclass_fields__})
-        available=max(e.end_ms,math.ceil(row['wall_ready_ms']-metrics['delay_seconds']*1000))
-        events.append(replace(e,available_at_ms=available,semantics=language.analyze_event(e)))
-    bridge=SpeechEvidenceBridge(sorted(events,key=lambda e:e.available_at_ms),enabled=True)
-    return [engine.update(p,speech_evidence=bridge.evidence_for(p)) for p in per]
 
 
 def file_hash(path):
@@ -121,7 +101,6 @@ def export(run,out,args):
     if not per:raise ValueError('No adopted perception packets')
     readiness={r['timestamp_ms']:r['wall_ready_ms'] for r in read(run/'vision-compute.jsonl')}
     if any(p['timestamp_ms'] not in readiness for p in per):raise ValueError('Missing perception availability evidence')
-    intents=replay_b(per,run) if args.intent_source=='current-b' else None
     fps=metrics['input_fps'];left=FrameReader(video,fps);right=FrameReader(video,fps)
     first=left.at(0);h,w=first.shape[:2]
     if abs(left.cap.get(cv2.CAP_PROP_FPS)-fps)>.01:raise ValueError('Use the original upright CFR stream proxy')
@@ -143,11 +122,7 @@ def export(run,out,args):
                     ri+=1;ts=timing[ri]['timestamp_ms']
                     while pi+1<len(per) and per[pi+1]['timestamp_ms']<=ts and readiness[per[pi+1]['timestamp_ms']]<=due[ri]:pi+=1
                     packet=per[pi] if pi>=0 else dict(timestamp_ms=ts,objects=[],hands=[],relations=[])
-                    if args.intent_source=='recorded':active=playback[ri]
-                    else:
-                        state=intents[pi] if pi>=0 else dict(state='NONE',target_id=None)
-                        if pi<0 or ts-packet['timestamp_ms']>1000:state=dict(state,state='NONE',target_id=None)
-                        active=dict(state,timestamp_ms=ts)
+                    active=playback[ri]
                     cached_shot=shot_at(controller,ts,packet,active)
                     cached_source=ts;cached_right=render_frame(right.at(ts),cached_shot,(panel_w,height))
                 left_source=min(wall,(metrics['input_frames']-1)*1000/fps)
@@ -169,13 +144,13 @@ def export(run,out,args):
         cmd=[ffmpeg,'-v','error','-n','-i',str(silent),'-itsoffset',str(delay/1000),'-i',str(video),'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-af','apad','-t',str(count/fps),'-movflags','+faststart',str(movie)]
         subprocess.run(cmd,check=True);silent.unlink()
     else:silent.rename(movie)
-    meta=dict(camera_profile='streaming',camera_missing_hold_ms=1000,camera_exit_edge_speed=.8,max_recorded_frame_lateness_ms=max(w-t['timestamp_ms']-delay for w,t in zip(due,timing)),audio_timing_note='Audio uses nominal buffer delay; frame lateness and CFR quantization can add audiovisual skew',kind='Recorded stream timing visualization, not fresh live inference',intent_source=args.intent_source,video=str(video),run=str(run),frames=count,fps=fps,delay_seconds=delay/1000,first_right_wall_ms=due[0],duration_seconds=count/fps,width=size[0],height=size[1],audio='Delayed source only' if has_audio else 'No source audio',timing_note='Right presentation uses recorded written_at_ms; C re-render and export costs are not included in measured run latency',complete_recorded_run=not bool(args.max_seconds) or args.max_seconds*1000>=due[-1]+1000/fps)
+    meta=dict(camera_profile='streaming',camera_missing_hold_ms=1000,camera_exit_edge_speed=.8,max_recorded_frame_lateness_ms=max(w-t['timestamp_ms']-delay for w,t in zip(due,timing)),audio_timing_note='Audio uses nominal buffer delay; frame lateness and CFR quantization can add audiovisual skew',kind='Recorded stream timing visualization, not fresh live inference',intent_source='published-current-policy',video=str(video),run=str(run),frames=count,fps=fps,delay_seconds=delay/1000,first_right_wall_ms=due[0],duration_seconds=count/fps,width=size[0],height=size[1],audio='Delayed source only' if has_audio else 'No source audio',timing_note='Right presentation uses recorded written_at_ms; C re-render and export costs are not included in measured run latency',complete_recorded_run=not bool(args.max_seconds) or args.max_seconds*1000>=due[-1]+1000/fps)
     (out/'export.json').write_text(json.dumps(meta,indent=2)+'\n');print('Exported',movie,flush=True)
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);g=p.add_mutually_exclusive_group();g.add_argument('--run',type=Path);g.add_argument('--runs',type=Path,nargs='+',help='Collection roots containing scene/clip run directories')
-    p.add_argument('--data-root',type=Path,default=Path('.'),help='Root used to resolve the recorded proxy path');p.add_argument('--video',type=Path,help='Explicit upright CFR proxy for a single run');p.add_argument('--out',type=Path,required=True);p.add_argument('--clips',nargs='+');p.add_argument('--intent-source',choices=['current-b','recorded'],default='current-b');p.add_argument('--height',type=int,default=720);p.add_argument('--max-seconds',type=float,default=0)
+    p.add_argument('--data-root',type=Path,default=Path('.'),help='Root used to resolve the recorded proxy path');p.add_argument('--video',type=Path,help='Explicit upright CFR proxy for a single run');p.add_argument('--out',type=Path,required=True);p.add_argument('--clips',nargs='+');p.add_argument('--height',type=int,default=720);p.add_argument('--max-seconds',type=float,default=0)
     a=p.parse_args()
     if a.out.exists():p.error('Choose a new output directory')
     if a.height<128 or a.height%2 or a.max_seconds<0:p.error('Use an even height >=128 and nonnegative duration')

@@ -1,5 +1,5 @@
 {
-  "showintent": {
+  "visual-only": {
     "temporal_events": {
       "tp": 1,
       "fp": 1,
@@ -32,7 +32,7 @@
       }
     ]
   },
-  "visual-only": {
+  "showintent": {
     "temporal_events": {
       "tp": 1,
       "fp": 1,

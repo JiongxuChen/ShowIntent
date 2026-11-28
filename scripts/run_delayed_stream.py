@@ -23,7 +23,7 @@ def main():
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--yolo',type=Path,default=Path('models/yolo11m.pt'))
     p.add_argument('--vision-profile',choices=['enhanced'],default='enhanced')
-    p.add_argument('--intent-profile',choices=['adapted'],default='adapted',help='B policy; sparse adds measured-hand-motion reacquisition to offline v3')
+    p.add_argument('--intent-profile',choices=['postconfirmed'],default='postconfirmed',help='Deadline-bounded visual confirmation of current speech proposals')
     p.add_argument('--asr',type=Path,default=Path('models/faster-whisper-base'))
     p.add_argument('--delay',type=float,default=6)
     p.add_argument('--detect-fps',type=float,default=10)
@@ -55,11 +55,8 @@ def main():
     from faster_whisper.audio import decode_audio
     from src.speech.bridge import SpeechEvidenceBridge
     from src.speech.presentation_language import ContextualPresentationLanguage
-    from src.intent.semantic_priority import SemanticPriorityIntentStateMachine
-    from src.intent.persistent import PersistentIntentStateMachine
-    from src.intent.rest_aware import RestAwareIntentStateMachine
     from src.intent.delayed_adaptation import DelayedIntentStateMachine
-    from src.intent.streaming import StreamIntentStateMachine,SparseVisualIntentStateMachine
+    from src.intent.streaming import SparseVisualIntentStateMachine
     from src.intent.fusion import FusionConfig
     from scripts.render_b_preview import PreviewFraming
     from src.streaming.stream_timeline import next_sample_time,playback_state,visual_feed_stalled
@@ -70,12 +67,11 @@ def main():
     width,height=int(cap.get(3)),int(cap.get(4))
     a.out.mkdir(parents=True)
     config=json.loads(Path('configs/presentation_intent.json').read_text())
-    engine={'v2':SemanticPriorityIntentStateMachine,'rest':RestAwareIntentStateMachine,'sparse':StreamIntentStateMachine,'shared':RestAwareIntentStateMachine,'adapted':DelayedIntentStateMachine}[a.intent_profile](**config,fusion_config=FusionConfig(**json.loads(Path('configs/semantic_priority_fusion.json').read_text())))
-    visual=(SparseVisualIntentStateMachine if a.intent_profile in {'sparse','adapted'} else PersistentIntentStateMachine)(**config)
-    if a.intent_profile=='adapted':visual=SparseVisualIntentStateMachine(**vars(engine.config))
-    if a.intent_profile=='shared':
-        from src.intent.shared_runtime import shared_engines
-        engine,visual=shared_engines(config,FusionConfig(**json.loads(Path('configs/semantic_priority_fusion.json').read_text())),recovery=True)
+    engine=DelayedIntentStateMachine(**config,fusion_config=FusionConfig(**json.loads(Path('configs/semantic_priority_fusion.json').read_text())))
+    visual=SparseVisualIntentStateMachine(**vars(engine.config))
+    from src.intent.stream_confirmation import StreamStartConfirmation
+    confirmation=StreamStartConfirmation()
+    future_visual=SparseVisualIntentStateMachine(**vars(engine.config))
     framing=PreviewFraming();bridge=SpeechEvidenceBridge(enabled=True);language=ContextualPresentationLanguage()
     frames=queue.Queue(maxsize=max(8,math.ceil((a.delay+2)*fps)))
     context=mp.get_context('spawn')
@@ -132,11 +128,28 @@ def main():
     threads=[threading.Thread(target=guarded(capture))]
     writer=cv2.VideoWriter(str(a.out/'silent.mp4'),cv2.VideoWriter_fourcc(*'mp4v'),fps,(width,height))
     if not writer.isOpened():raise RuntimeError('Video encoder unavailable')
-    logs={n:(a.out/(n+'.jsonl')).open('w') for n in ['perception','showintent','visual-only','speech','timing','playback-intent','playback-visual','speech-windows','evidence','vision-compute']}
+    logs={n:(a.out/(n+'.jsonl')).open('w') for n in ['perception','showintent','visual-only','speech','timing','playback-intent','playback-visual','speech-windows','evidence','vision-compute','lookahead-visual','confirmation']}
     def log(name,row):logs[name].write(json.dumps(row,ensure_ascii=False)+'\n')
     start.set()
     for t in threads:t.start()
     pending=[];latest=None;intent=dict(state='NONE',target_id=None);visual_intent=dict(intent);previous_ts=-1
+    future_last=-1
+    def collect_visual():
+        nonlocal future_last
+        while True:
+            try:ready,result=results.get_nowait()
+            except queue.Empty:break
+            if result.get('kind')=='vision_compute':
+                log('vision-compute',dict(result,wall_ready_ms=ready));continue
+            pending.append((ready,result))
+            pts=result['timestamp_ms']
+            if confirmation is not None and pts>future_last and ready<=pts+a.delay*1000:
+                future_last=pts
+                state=future_visual.update(result)
+                # Actual parent-side B completion, including result delivery.
+                ready_at=now()
+                confirmation.observe(state,ready_at)
+                log('lookahead-visual',dict(state,worker_ready_wall_ms=ready,ready_wall_ms=ready_at))
     completed=False
     try:
         while not stop.is_set():
@@ -145,7 +158,14 @@ def main():
             if item is None:break
             ts,frame=item;deadline=ts+a.delay*1000
             if any(w.exitcode not in (None,0) for w in workers):raise RuntimeError('Inference worker crashed')
-            if wait_until(deadline):break
+            if confirmation is not None:
+                # Use the configured buffer for visual B computation before
+                # the playback deadline. No additional detector calls.
+                while now()<deadline and not stop.is_set():
+                    collect_visual()
+                    if wait_until(min(deadline,now()+10)):break
+                if stop.is_set():break
+            elif wait_until(deadline):break
             while not speech.empty():
                 ready,e=speech.get()
                 if isinstance(e,dict) and e.get('kind')=='asr_window':
@@ -154,11 +174,7 @@ def main():
                 bridge.events.append(replace(e,available_at_ms=evidence_time(e.end_ms,ready,a.delay*1000),semantics=language.analyze_event(e)))
                 stats['speech_events']+=1
             bridge.events.sort(key=lambda e:e.available_at_ms)
-            while not results.empty():
-                ready,result=results.get()
-                if result.get('kind')=='vision_compute':
-                    log('vision-compute',dict(result,wall_ready_ms=ready));continue
-                pending.append((ready,result))
+            collect_visual()
             keep=[]
             for ready,packet in pending:
                 pts=packet['timestamp_ms']
@@ -168,14 +184,19 @@ def main():
                 previous_ts=pts;latest=packet
                 intent=engine.update(packet,speech_evidence=bridge.evidence_for(packet))
                 visual_intent=visual.update(packet)
-                log('perception',packet);log('showintent',intent);log('visual-only',visual_intent)
+                log('perception',dict(packet,visual_ready_wall_ms=ready));log('showintent',intent);log('visual-only',visual_intent)
                 log('evidence',dict(engine.fusion.diagnostics,intent=intent));stats['visual_packets']+=1
             pending=keep
             if visual_feed_stalled(latest['timestamp_ms'] if latest else None,ts):
                 raise RuntimeError(f'Visual inference stalled at media {ts}ms; latest packet: {previous_ts}ms. Inspect vision worker warmup and compute logs.')
             # Never keep a zoom indefinitely when visual inference stalls.
-            active=playback_state(intent,latest['timestamp_ms'] if latest else None,ts,stale_ms=1000 if a.intent_profile=='adapted' else 500)
-            log('playback-visual',playback_state(visual_intent,latest['timestamp_ms'] if latest else None,ts,stale_ms=1000 if a.intent_profile=='adapted' else 500))
+            active=playback_state(intent,latest['timestamp_ms'] if latest else None,ts,stale_ms=1000)
+            visual_active=playback_state(visual_intent,latest['timestamp_ms'] if latest else None,ts,stale_ms=1000)
+            log('playback-visual',visual_active)
+            if confirmation is not None:
+                proposed=active
+                active=confirmation.decide(visual_active,proposed,timestamp_ms=ts,deadline_wall_ms=deadline)
+                log('confirmation',dict(timestamp_ms=ts,proposed=proposed,output=active))
             log('playback-intent',dict(active,timestamp_ms=ts))
             crop=framing.update(ts,active,latest['objects'] if latest else [],width/height)
             x1,y1,x2,y2=[round(v*d) for v,d in zip(crop,[width,height,width,height])]
@@ -194,6 +215,7 @@ def main():
         if stats['asr_windows']==0:raise RuntimeError('No ASR window completed before playback ended; stream validation failed')
         completed=True
     finally:
+        if confirmation is not None:stats['postconfirmation']=dict(confirmation.stats)
         stats['playback_finished_wall_ms']=now()
         stop.set()
         for t in threads:t.join(timeout=5)
@@ -215,7 +237,7 @@ def main():
         stats.update(stream_output_completed=stats['input_frames']==stats['output_frames'] and stats['visual_packets']>0,wall_seconds=now()/1000,delay_seconds=a.delay,mode='PACED_FILE_LIVE_INFERENCE',status='finished' if completed else 'failed',configuration={k:str(v) if isinstance(v,Path) else v for k,v in vars(a).items()})
         (a.out/'metrics.json').write_text(json.dumps(stats,indent=2)+'\n')
     if not completed:raise RuntimeError('Stream did not shut down cleanly; inspect metrics.json and worker exit codes')
-    print('Finished. silent.mp4 is video-only; see docs/B.md for audio muxing and interpretation.')
+    print('Finished. silent.mp4 is video-only; see docs/stream.md for audio muxing and interpretation.')
 
 
 if __name__=='__main__':main()

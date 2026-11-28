@@ -64,7 +64,7 @@ def main():
     p.add_argument('--asr',type=Path,default=Path('models/faster-whisper-base'))
     p.add_argument('--asr-device',choices=['cpu','cuda'],default='cpu')
     p.add_argument('--asr-beam-size',type=int,default=1)
-    p.add_argument('--intent-profile',choices=['adapted'],default='adapted')
+    p.add_argument('--intent-profile',choices=['postconfirmed'],default='postconfirmed')
     p.add_argument('--height',type=int,default=1280);p.add_argument('--fps',type=int,default=15)
     a=p.parse_args()
     try:
@@ -82,7 +82,8 @@ def main():
     if a.delay<=0 or a.detect_fps<=0 or a.imgsz<128 or a.height<128 or a.fps<5 or a.audio_window<1:p.error('Invalid timing/size')
     if a.out.exists() and not a.resume:p.error('Use a new output directory or --resume')
     if not (a.reference/'evaluation.json').is_file():p.error('Offline reference evaluation.json missing')
-    sources=[Path('scripts')/x for x in ['run_delayed_stream.py','stream_workers.py','stream_perception.py','stream_timeline.py','stream_process.py','stream_shutdown.py','evaluate_delayed_stream.py','prepare_stream_proxy.py','run_stream_collection.py']]
+    sources=[Path('scripts')/x for x in ['run_delayed_stream.py','run_stream_collection.py','run_refined_b.py','run_complementary.py']]
+    sources += list(Path('src/streaming').glob('*.py'))
     sources += list(Path('src/perception').glob('*.py'))
     sources += list(Path('src/intent').glob('*.py'))+list(Path('src/speech').glob('*.py'))
     sources += [Path('configs/presentation_intent.json'),Path('configs/semantic_priority_fusion.json')]

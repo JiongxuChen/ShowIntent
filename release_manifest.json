@@ -1,6 +1,6 @@
 {
-  "version": "offline-five-bilateral-hold-and-delayed-stream",
-  "layout": "original repository layout; stream internals in src/streaming",
+  "version": "visual-postconfirmation-and-deadline-stream",
+  "layout": "Shared intent foundation; offline confirmation in src/intent; stream runtime in src/streaming",
   "clips": 23,
   "development_scenes": [
     "fruit"
@@ -10,7 +10,7 @@
     "cups",
     "drinks"
   ],
-  "evaluation_independence": "Evaluation results were inspected historically; not an untouched blind test",
+  "evaluation_independence": "Small fixed scene evaluation; generalization beyond recorded scenes and participants is not established",
   "models": [
     "yolo11n",
     "yolo11m",
@@ -19,21 +19,20 @@
     "grounding-dino-tiny-prior"
   ],
   "counts": {
+    "src": 68,
     "scripts": 18,
+    "tests": 49,
     "docs": 8,
     "evaluation": 30,
-    "outputs": 605,
-    "src": 65,
-    "tests": 46
+    "outputs": 439
   },
   "validation": {
-    "offline_pairs": 115,
-    "offline_event_regressions": 0,
-    "stream_replay_scores_exact": true,
-    "stream_validation": "Controlled B replay; not a new end-to-end execution",
-    "source_tests_passed": 349,
-    "source_tests_skipped": 9,
-    "release_tests_passed": 328,
+    "offline_model_video_pairs": 115,
+    "default_offline_reproduced_clips": 23,
+    "stream_reproduced_clips": 23,
+    "stream_validation": "Controlled B replay on recorded inference availability, not a fresh end-to-end timing run",
+    "camera_renderer_preserved": true,
+    "release_tests_passed": 352,
     "release_tests_skipped": 9
   },
   "excluded": [
@@ -53,7 +52,6 @@
     "project_structure.md",
     "publishing.md"
   ],
-  "annotation_revision": "D01 final holding interval is NON_SHOWING",
   "evaluation_layout": {
     "fruit": [
       "annotation_record.json",
@@ -87,5 +85,26 @@
       "split_manifest.csv",
       "track_mapping.csv"
     ]
+  },
+  "policy": {
+    "offline": "offline-postconfirmed",
+    "stream": "postconfirmed",
+    "speech_support": "Current same-target proposal required for every early frame",
+    "max_lead_ms": 600,
+    "max_gap_ms": 250
+  },
+  "source_sha256": {
+    "src/intent/offline_confirmation.py": "6ca559e4b960ea76e7851dd92fd039dd201be869df7aae86df3047a423158fa4",
+    "src/intent/stream_confirmation.py": "4e8f30175c743705a2cae4b3fa2b1315dc06e326f8f4a2157d47d45bc94bef7e",
+    "src/streaming/intent_replay.py": "09c4c17f15026b0bf2a454fe2f66b44f194ee3c3fdcffe32172c817e93e00822",
+    "src/streaming/confirmation_audit.py": "ca2ec65cde6883145950c455fa7c8f1c74d93338c09b7b5b2c0cf3cdcfbdedb6",
+    "scripts/run_refined_b.py": "fd7f8e4cbbf8562d52e3536d30c77236c2495dd8e611693087487729bc88720c",
+    "scripts/run_delayed_stream.py": "4751536bb254c44ca503d9333f79248f72239904d1cb737db6e68db08908004a",
+    "scripts/run_stream_collection.py": "695c7b0bed6245e73d2fdb3efc44cefbce06bde183d802bc96cadc749695db30"
+  },
+  "result_sha256": {
+    "outputs/results/evaluation.json": "f24a6b98f9f49cd65a822044491b3af9d892dc4d2e57e83b333bc5522631a625",
+    "outputs/benchmarks/evaluation.json": "163f1738b016d0c014a458c3b5909e0cf5c1d3f76a6c41b73a3daec43462613f",
+    "outputs/stream/evaluation.json": "ad2e37dabc60157d12610ebcb4ddf351004b7a6d1d8820d066fdd7315b9e8c0e"
   }
 }

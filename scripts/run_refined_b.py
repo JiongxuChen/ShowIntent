@@ -1,4 +1,4 @@
-"""Replay the accepted offline B using the portable scene cache."""
+"""Offline visual confirmation with bounded speech-assisted start refinement."""
 import argparse,json
 from pathlib import Path
 from dataclasses import replace
@@ -23,9 +23,12 @@ def normalized_score(per,values,labels):
 def offline_streams(per,events,config,fconfig):
  language=ContextualPresentationLanguage();observations=[replace(e,available_at_ms=e.end_ms,semantics=language.analyze_event(e)) for e in sorted(events,key=lambda e:(e.end_ms,e.start_ms))]
  bridge=SpeechEvidenceBridge(observations,enabled=True);fused=RecoveryOnlyIntentStateMachine(**config,fusion_config=FusionConfig(**fconfig),hand_memory_ms=3000);visual=SparseVisualIntentStateMachine(**config,hand_memory_ms=3000);audio=AudioTimeline(events,timing='content');audio.language=ContextualPresentationLanguage()
- return {'showintent':[fused.update(p,speech_evidence=bridge.evidence_for(p)) for p in per],'visual-only':[visual.update(p) for p in per],'audio-only':[audio.update(p['timestamp_ms']) for p in per]}
-def replay(per,events,visual,fusion,memory,*,profile='semantic-priority-recovery'):
- if profile!='semantic-priority-recovery':raise ValueError('Only the accepted B profile is supported')
+ streams={'showintent':[fused.update(p,speech_evidence=bridge.evidence_for(p)) for p in per],'visual-only':[visual.update(p) for p in per],'audio-only':[audio.update(p['timestamp_ms']) for p in per]}
+ from src.intent.offline_confirmation import confirm_offline_starts
+ streams['showintent'],_=confirm_offline_starts(streams['visual-only'],streams['showintent'])
+ return streams
+def replay(per,events,visual,fusion,memory,*,profile='offline-postconfirmed'):
+ if profile!='offline-postconfirmed':raise ValueError('Only the accepted B profile is supported')
  from dataclasses import asdict
  return offline_streams(per,events,visual,asdict(fusion)),events,[]
 def process(perpath,speech,timing,labels,out):

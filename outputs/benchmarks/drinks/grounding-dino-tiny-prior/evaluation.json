@@ -45,18 +45,18 @@
         "recall": 1.0,
         "f1": 1.0
       },
-      "temporal_coverage": 0.8815892857142857,
+      "temporal_coverage": 0.8732678571428572,
       "false_seconds": 3.631,
       "false_seconds_per_negative_minute": 2.169228931018002,
       "boundary_mae_ms": {
-        "start": 1105.1666666666667,
+        "start": 1182.8333333333333,
         "end": 605.1666666666666
       }
     }
   },
   "clips": {
     "G04": {
-      "showintent": {
+      "visual-only": {
         "temporal_events": {
           "tp": 0,
           "fp": 0,
@@ -72,7 +72,7 @@
         "matched_boundary_errors": [],
         "predicted_episodes": []
       },
-      "visual-only": {
+      "showintent": {
         "temporal_events": {
           "tp": 0,
           "fp": 0,
@@ -106,54 +106,6 @@
       }
     },
     "G03": {
-      "showintent": {
-        "temporal_events": {
-          "tp": 3,
-          "fp": 0,
-          "fn": 0,
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
-        },
-        "positive_ms": 26500,
-        "negative_ms": 28300,
-        "showing_ms": 24833,
-        "false_showing_ms": 2165,
-        "matched_boundary_errors": [
-          {
-            "event_id": "G03_2",
-            "start_error_ms": 1416,
-            "end_error_ms": 666
-          },
-          {
-            "event_id": "G03_4",
-            "start_error_ms": 866,
-            "end_error_ms": 683
-          },
-          {
-            "event_id": "G03_6",
-            "start_error_ms": 1550,
-            "end_error_ms": 816
-          }
-        ],
-        "predicted_episodes": [
-          {
-            "start_ms": 12066,
-            "end_ms": 21566,
-            "identity_key": "UNMAPPED:TEMPORAL_ONLY"
-          },
-          {
-            "start_ms": 23766,
-            "end_ms": 32833,
-            "identity_key": "UNMAPPED:TEMPORAL_ONLY"
-          },
-          {
-            "start_ms": 35000,
-            "end_ms": 41266,
-            "identity_key": "UNMAPPED:TEMPORAL_ONLY"
-          }
-        ]
-      },
       "visual-only": {
         "temporal_events": {
           "tp": 3,
@@ -192,6 +144,54 @@
           },
           {
             "start_ms": 24300,
+            "end_ms": 32833,
+            "identity_key": "UNMAPPED:TEMPORAL_ONLY"
+          },
+          {
+            "start_ms": 35000,
+            "end_ms": 41266,
+            "identity_key": "UNMAPPED:TEMPORAL_ONLY"
+          }
+        ]
+      },
+      "showintent": {
+        "temporal_events": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "positive_ms": 26500,
+        "negative_ms": 28300,
+        "showing_ms": 24833,
+        "false_showing_ms": 2165,
+        "matched_boundary_errors": [
+          {
+            "event_id": "G03_2",
+            "start_error_ms": 1416,
+            "end_error_ms": 666
+          },
+          {
+            "event_id": "G03_4",
+            "start_error_ms": 866,
+            "end_error_ms": 683
+          },
+          {
+            "event_id": "G03_6",
+            "start_error_ms": 1550,
+            "end_error_ms": 816
+          }
+        ],
+        "predicted_episodes": [
+          {
+            "start_ms": 12066,
+            "end_ms": 21566,
+            "identity_key": "UNMAPPED:TEMPORAL_ONLY"
+          },
+          {
+            "start_ms": 23766,
             "end_ms": 32833,
             "identity_key": "UNMAPPED:TEMPORAL_ONLY"
           },
@@ -242,34 +242,6 @@
       }
     },
     "G02": {
-      "showintent": {
-        "temporal_events": {
-          "tp": 1,
-          "fp": 0,
-          "fn": 0,
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
-        },
-        "positive_ms": 17750,
-        "negative_ms": 15416,
-        "showing_ms": 17400,
-        "false_showing_ms": 650,
-        "matched_boundary_errors": [
-          {
-            "event_id": "G02_2",
-            "start_error_ms": 1000,
-            "end_error_ms": 650
-          }
-        ],
-        "predicted_episodes": [
-          {
-            "start_ms": 5400,
-            "end_ms": 22800,
-            "identity_key": "UNMAPPED:TEMPORAL_ONLY"
-          }
-        ]
-      },
       "visual-only": {
         "temporal_events": {
           "tp": 1,
@@ -293,6 +265,34 @@
         "predicted_episodes": [
           {
             "start_ms": 6366,
+            "end_ms": 22800,
+            "identity_key": "UNMAPPED:TEMPORAL_ONLY"
+          }
+        ]
+      },
+      "showintent": {
+        "temporal_events": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "positive_ms": 17750,
+        "negative_ms": 15416,
+        "showing_ms": 17034,
+        "false_showing_ms": 650,
+        "matched_boundary_errors": [
+          {
+            "event_id": "G02_2",
+            "start_error_ms": 1366,
+            "end_error_ms": 650
+          }
+        ],
+        "predicted_episodes": [
+          {
+            "start_ms": 5766,
             "end_ms": 22800,
             "identity_key": "UNMAPPED:TEMPORAL_ONLY"
           }
@@ -328,44 +328,6 @@
       }
     },
     "G01": {
-      "showintent": {
-        "temporal_events": {
-          "tp": 2,
-          "fp": 0,
-          "fn": 0,
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
-        },
-        "positive_ms": 11750,
-        "negative_ms": 21850,
-        "showing_ms": 10767,
-        "false_showing_ms": 816,
-        "matched_boundary_errors": [
-          {
-            "event_id": "G01_2",
-            "start_error_ms": 1133,
-            "end_error_ms": 466
-          },
-          {
-            "event_id": "G01_4",
-            "start_error_ms": 666,
-            "end_error_ms": 350
-          }
-        ],
-        "predicted_episodes": [
-          {
-            "start_ms": 12133,
-            "end_ms": 16766,
-            "identity_key": "UNMAPPED:TEMPORAL_ONLY"
-          },
-          {
-            "start_ms": 18366,
-            "end_ms": 24500,
-            "identity_key": "UNMAPPED:TEMPORAL_ONLY"
-          }
-        ]
-      },
       "visual-only": {
         "temporal_events": {
           "tp": 2,
@@ -399,6 +361,44 @@
           },
           {
             "start_ms": 19066,
+            "end_ms": 24500,
+            "identity_key": "UNMAPPED:TEMPORAL_ONLY"
+          }
+        ]
+      },
+      "showintent": {
+        "temporal_events": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "positive_ms": 11750,
+        "negative_ms": 21850,
+        "showing_ms": 10667,
+        "false_showing_ms": 816,
+        "matched_boundary_errors": [
+          {
+            "event_id": "G01_2",
+            "start_error_ms": 1133,
+            "end_error_ms": 466
+          },
+          {
+            "event_id": "G01_4",
+            "start_error_ms": 766,
+            "end_error_ms": 350
+          }
+        ],
+        "predicted_episodes": [
+          {
+            "start_ms": 12133,
+            "end_ms": 16766,
+            "identity_key": "UNMAPPED:TEMPORAL_ONLY"
+          },
+          {
+            "start_ms": 18466,
             "end_ms": 24500,
             "identity_key": "UNMAPPED:TEMPORAL_ONLY"
           }

@@ -1,32 +1,4 @@
 {
-  "showintent": {
-    "temporal_events": {
-      "tp": 1,
-      "fp": 0,
-      "fn": 0,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0
-    },
-    "positive_ms": 8400,
-    "negative_ms": 9295,
-    "showing_ms": 11830,
-    "false_showing_ms": 3562,
-    "matched_boundary_errors": [
-      {
-        "event_id": "C01_draft_2",
-        "start_error_ms": 132,
-        "end_error_ms": 3562
-      }
-    ],
-    "predicted_episodes": [
-      {
-        "start_ms": 3432,
-        "end_ms": 15262,
-        "identity_key": "UNMAPPED:TEMPORAL_ONLY"
-      }
-    ]
-  },
   "visual-only": {
     "temporal_events": {
       "tp": 1,
@@ -50,6 +22,34 @@
     "predicted_episodes": [
       {
         "start_ms": 4032,
+        "end_ms": 15262,
+        "identity_key": "UNMAPPED:TEMPORAL_ONLY"
+      }
+    ]
+  },
+  "showintent": {
+    "temporal_events": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "positive_ms": 8400,
+    "negative_ms": 9295,
+    "showing_ms": 11830,
+    "false_showing_ms": 3562,
+    "matched_boundary_errors": [
+      {
+        "event_id": "C01_draft_2",
+        "start_error_ms": 132,
+        "end_error_ms": 3562
+      }
+    ],
+    "predicted_episodes": [
+      {
+        "start_ms": 3432,
         "end_ms": 15262,
         "identity_key": "UNMAPPED:TEMPORAL_ONLY"
       }

@@ -39,15 +39,15 @@
     "showintent": {
       "events": {
         "tp": 10,
-        "fp": 2,
+        "fp": 1,
         "fn": 0,
-        "precision": 0.8333333333333334,
+        "precision": 0.9090909090909091,
         "recall": 1.0,
-        "f1": 0.9090909090909091
+        "f1": 0.9523809523809523
       },
       "temporal_coverage": 0.9571504802561366,
-      "false_seconds": 14.874,
-      "false_seconds_per_negative_minute": 8.943628801924136,
+      "false_seconds": 14.54,
+      "false_seconds_per_negative_minute": 8.742797013579196,
       "boundary_mae_ms": {
         "start": 808.5,
         "end": 1233.2
@@ -56,7 +56,7 @@
   },
   "clips": {
     "E01": {
-      "showintent": {
+      "visual-only": {
         "temporal_events": {
           "tp": 2,
           "fp": 1,
@@ -99,7 +99,7 @@
           }
         ]
       },
-      "visual-only": {
+      "showintent": {
         "temporal_events": {
           "tp": 2,
           "fp": 1,
@@ -172,7 +172,7 @@
       }
     },
     "E02": {
-      "showintent": {
+      "visual-only": {
         "temporal_events": {
           "tp": 5,
           "fp": 0,
@@ -240,7 +240,7 @@
           }
         ]
       },
-      "visual-only": {
+      "showintent": {
         "temporal_events": {
           "tp": 5,
           "fp": 0,
@@ -337,7 +337,7 @@
       }
     },
     "E03": {
-      "showintent": {
+      "visual-only": {
         "temporal_events": {
           "tp": 3,
           "fp": 0,
@@ -385,7 +385,7 @@
           }
         ]
       },
-      "visual-only": {
+      "showintent": {
         "temporal_events": {
           "tp": 3,
           "fp": 0,
@@ -451,29 +451,23 @@
       }
     },
     "E04": {
-      "showintent": {
+      "visual-only": {
         "temporal_events": {
           "tp": 0,
-          "fp": 1,
+          "fp": 0,
           "fn": 0,
-          "precision": 0.0,
+          "precision": null,
           "recall": null,
-          "f1": 0.0
+          "f1": null
         },
         "positive_ms": 0,
         "negative_ms": 13733,
-        "showing_ms": 334,
-        "false_showing_ms": 334,
+        "showing_ms": 0,
+        "false_showing_ms": 0,
         "matched_boundary_errors": [],
-        "predicted_episodes": [
-          {
-            "start_ms": 10266,
-            "end_ms": 10600,
-            "identity_key": "UNMAPPED:TEMPORAL_ONLY"
-          }
-        ]
+        "predicted_episodes": []
       },
-      "visual-only": {
+      "showintent": {
         "temporal_events": {
           "tp": 0,
           "fp": 0,

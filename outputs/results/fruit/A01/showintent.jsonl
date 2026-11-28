@@ -408,8 +408,8 @@
 {"timestamp_ms": 13646, "state": "SHOWING", "target_id": "item_2", "score": 1.0, "reason_codes": ["INSUFFICIENT_EVIDENCE"]}
 {"timestamp_ms": 13680, "state": "SHOWING", "target_id": "item_2", "score": 1.0, "reason_codes": ["INSUFFICIENT_EVIDENCE"]}
 {"timestamp_ms": 13713, "state": "SHOWING", "target_id": "item_2", "score": 1.0, "reason_codes": ["INSUFFICIENT_EVIDENCE"]}
-{"timestamp_ms": 13746, "state": "SHOWING", "target_id": "item_2", "score": 1.0, "reason_codes": ["INSUFFICIENT_EVIDENCE", "VISUAL_EVIDENCE_PRESERVED"]}
-{"timestamp_ms": 13780, "state": "SHOWING", "target_id": "item_2", "score": 1.0, "reason_codes": ["INSUFFICIENT_EVIDENCE", "VISUAL_EVIDENCE_PRESERVED"]}
+{"timestamp_ms": 13746, "state": "SHOWING", "target_id": "item_2", "score": 1.0, "reason_codes": ["INSUFFICIENT_EVIDENCE"]}
+{"timestamp_ms": 13780, "state": "SHOWING", "target_id": "item_2", "score": 1.0, "reason_codes": ["INSUFFICIENT_EVIDENCE"]}
 {"timestamp_ms": 13813, "state": "ENDING", "target_id": "item_2", "score": 1.0, "reason_codes": ["PRESENTATION_EVIDENCE_LOST"]}
 {"timestamp_ms": 13846, "state": "ENDING", "target_id": "item_2", "score": 1.0, "reason_codes": ["PRESENTATION_EVIDENCE_LOST"]}
 {"timestamp_ms": 13880, "state": "ENDING", "target_id": "item_2", "score": 1.0, "reason_codes": ["PRESENTATION_EVIDENCE_LOST"]}

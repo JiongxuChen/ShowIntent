@@ -43,5 +43,8 @@
     "shutdown_timeout": 120,
     "check_only": false,
     "display": false
-  }
+  },
+  "intent_validation": "controlled_replay",
+  "current_intent_policy": "deadline_bounded_visual_postconfirmation",
+  "timing_scope": "Measured model execution and playback schedule; B replay and camera export costs are not a fresh measurement"
 }

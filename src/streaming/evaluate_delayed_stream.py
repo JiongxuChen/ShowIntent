@@ -41,6 +41,9 @@ def evaluate(run,dataset,clip,reference=Path('outputs/results'),collection='drin
             raise ValueError('Proxy source provenance mismatch')
         provenance=True
     elif not allow_legacy:raise ValueError('Proxy has no source sidecar; prepare a new proxy or explicitly allow legacy diagnosis')
+    if metrics.get('configuration',{}).get('intent_profile')=='postconfirmed' and metrics.get('intent_validation')!='controlled_replay':
+        from src.streaming.confirmation_audit import audit_confirmation
+        metrics['confirmation_audit']=audit_confirmation(run)
     playback=read_rows(run/'playback-intent.jsonl')
     if len(playback)!=metrics['output_frames'] or metrics['input_frames']!=metrics['output_frames']:
         raise ValueError('Incomplete playback frame log')
